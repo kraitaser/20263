@@ -49,6 +49,7 @@ namespace _20263
             var usuario = await userManager.FindByEmailAsync(email);
             var claimsRoles = await userManager.GetClaimsAsync(usuario);
             var usuarioId = usuario.Id;
+            claims.Add(new Claim(ClaimTypes.NameIdentifier, usuarioId));
             var roles = await userManager.GetRolesAsync(usuario);
             foreach (var rol in roles)
             {

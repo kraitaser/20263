@@ -38,6 +38,16 @@ namespace _20263.Utils
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))
                 .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
                 .ForMember(dest => dest.CreatedAtUtc, opt => opt.MapFrom(src => src.CreatedAtUtc));
+            CreateMap<RecipeComment, RecipeCommentDTO>()
+                .ForMember(dest => dest.UserName, opt => opt.MapFrom(src => src.User.UserName ?? src.User.Email ?? src.UserId))
+                .ForMember(dest => dest.DisplayName, opt => opt.MapFrom(src => src.User.DisplayName));
+            CreateMap<RecipeCommentCreateDto, RecipeComment>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.RecipeId, opt => opt.Ignore())
+                .ForMember(dest => dest.Recipe, opt => opt.Ignore())
+                .ForMember(dest => dest.UserId, opt => opt.Ignore())
+                .ForMember(dest => dest.User, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAtUtc, opt => opt.Ignore());
             CreateMap<Ingredient, IngredientDTO>()
                 .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
                 .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Name))

@@ -2,6 +2,9 @@ namespace _20263.Controllers;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Claims;
 using _20263.Context;
 using _20263.DTOs.Ingredients;
 using _20263.DTOs.Recipes;
@@ -25,6 +28,8 @@ public class RecipesController : ControllerBase
             .Include(x => x.Categories)
             .Include(x => x.RecipeIngredients)
                 .ThenInclude(x => x.Ingredient)
+            .Include(x => x.Comments)
+                .ThenInclude(x => x.User)
             .ToListAsync();
 
         return recipes.Select(ToDto).ToList();
@@ -115,7 +120,9 @@ public class RecipesController : ControllerBase
     private IQueryable<Recipe> Query() => _context.Recipes
         .Include(x => x.Categories)
         .Include(x => x.RecipeIngredients)
-            .ThenInclude(x => x.Ingredient);
+                .ThenInclude(x => x.Ingredient)
+            .Include(x => x.Comments)
+                .ThenInclude(x => x.User);
 
     private async Task<(List<Category>? Categories, string? Error)> LoadRelations(
         List<RecipeIngredientInputDto> ingredients,
@@ -144,6 +151,54 @@ public class RecipesController : ControllerBase
         return (categories, null);
     }
 
+    [HttpGet("{recipeId:int}/comments")]
+    public async Task<ActionResult<List<RecipeCommentDTO>>> GetComments(int recipeId)
+    {
+        var recipeExists = await _context.Recipes.AnyAsync(x => x.Id == recipeId);
+        if (!recipeExists)
+            return NotFound();
+
+        var comments = await _context.RecipeComments
+            .Where(x => x.RecipeId == recipeId)
+            .Include(x => x.User)
+            .OrderByDescending(x => x.CreatedAtUtc)
+            .ToListAsync();
+
+        return comments.Select(ToCommentDto).ToList();
+    }
+
+    [HttpPost("{recipeId:int}/comments")]
+    [Authorize(AuthenticationSchemes = JwtBearerDefaults.AuthenticationScheme)]
+    public async Task<ActionResult<RecipeCommentDTO>> AddComment(
+        int recipeId,
+        RecipeCommentCreateDto dto)
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (string.IsNullOrWhiteSpace(userId))
+            return Unauthorized();
+
+        var recipeExists = await _context.Recipes.AnyAsync(x => x.Id == recipeId);
+        if (!recipeExists)
+            return NotFound();
+
+        var userExists = await _context.Users.AnyAsync(x => x.Id == userId);
+        if (!userExists)
+            return Unauthorized();
+
+        var comment = new RecipeComment
+        {
+            RecipeId = recipeId,
+            UserId = userId,
+            Text = dto.Text.Trim()
+        };
+
+        _context.RecipeComments.Add(comment);
+        await _context.SaveChangesAsync();
+
+        await _context.Entry(comment).Reference(x => x.User).LoadAsync();
+        return CreatedAtAction(nameof(GetComments), new { recipeId }, ToCommentDto(comment));
+    }
+
     private static RecipeDTO ToDto(Recipe recipe) => new()
     {
         Id = recipe.Id,
@@ -157,6 +212,17 @@ public class RecipesController : ControllerBase
             IngredientName = x.Ingredient.Name,
             Quantity = x.Quantity,
             Unit = x.Unit
-        }).ToList()
+        }).ToList(),
+        Comments = recipe.Comments.Select(ToCommentDto).ToList()
+    };
+
+    private static RecipeCommentDTO ToCommentDto(RecipeComment comment) => new()
+    {
+        Id = comment.Id,
+        Text = comment.Text,
+        CreatedAtUtc = comment.CreatedAtUtc,
+        UserId = comment.UserId,
+        UserName = comment.User.UserName ?? comment.User.Email ?? comment.UserId,
+        DisplayName = comment.User.DisplayName
     };
 }

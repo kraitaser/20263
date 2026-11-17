@@ -9,6 +9,7 @@
 
         public ICollection<RecipeIngredient> RecipeIngredients { get; set; } = new List<RecipeIngredient>();
         public ICollection<Category> Categories { get; set; } = new List<Category>();
+        public ICollection<RecipeComment> Comments { get; set; } = new List<RecipeComment>();
     }
 }
     

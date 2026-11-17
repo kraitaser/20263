@@ -25,6 +25,26 @@ namespace _20263.Context
                 e.Property(x => x.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
                 e.HasIndex(x => x.Name).IsUnique();
             });
+
+            builder.Entity<RecipeComment>(e =>
+            {
+                e.ToTable("RecipeComments");
+                e.Property(x => x.Text).HasMaxLength(1000).IsRequired();
+                e.Property(x => x.CreatedAtUtc).HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                e.HasOne(x => x.Recipe)
+                    .WithMany(x => x.Comments)
+                    .HasForeignKey(x => x.RecipeId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                e.HasOne(x => x.User)
+                    .WithMany()
+                    .HasForeignKey(x => x.UserId)
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                e.HasIndex(x => x.RecipeId);
+                e.HasIndex(x => x.UserId);
+            });
             builder.Entity<Ingredient>(e =>
             {
                 e.ToTable("Ingredients");
@@ -78,5 +98,6 @@ namespace _20263.Context
         public DbSet<Ingredient> Ingredients { get; set; }
         public DbSet<Recipe> Recipes { get; set; }
         public DbSet<RecipeIngredient> RecipeIngredients { get; set; }
+        public DbSet<RecipeComment> RecipeComments { get; set; }
     }
 }
