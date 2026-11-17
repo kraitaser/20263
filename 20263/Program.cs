@@ -38,8 +38,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         ClockSkew = TimeSpan.Zero
     });
 
-//registrar automapper
-builder.Services.AddAutoMapper(typeof(AutoMapperProfiles));
+// Registrar AutoMapper indicando la configuración y el ensamblado
+builder.Services.AddAutoMapper(
+    _ => { },
+    typeof(AutoMapperProfiles).Assembly);
 
 var app = builder.Build();
 

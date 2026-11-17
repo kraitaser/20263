@@ -332,6 +332,40 @@ namespace _20263.Migrations
                     b.ToTable("Recipes", (string)null);
                 });
 
+            modelBuilder.Entity("_20263.Model.RecipeComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("RecipeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipeId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("RecipeComments", (string)null);
+                });
+
             modelBuilder.Entity("_20263.Model.RecipeIngredient", b =>
                 {
                     b.Property<int>("RecipeId")
@@ -421,6 +455,25 @@ namespace _20263.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("_20263.Model.RecipeComment", b =>
+                {
+                    b.HasOne("_20263.Model.Recipe", "Recipe")
+                        .WithMany("Comments")
+                        .HasForeignKey("RecipeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("_20263.Model.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Recipe");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("_20263.Model.RecipeIngredient", b =>
                 {
                     b.HasOne("_20263.Model.Ingredient", "Ingredient")
@@ -442,6 +495,8 @@ namespace _20263.Migrations
 
             modelBuilder.Entity("_20263.Model.Recipe", b =>
                 {
+                    b.Navigation("Comments");
+
                     b.Navigation("RecipeIngredients");
                 });
 #pragma warning restore 612, 618
