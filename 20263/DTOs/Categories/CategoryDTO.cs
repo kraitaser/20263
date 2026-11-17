@@ -5,9 +5,10 @@ namespace _20263.DTOs.Categories
     public class CategoryDTO
     {
         public int Id { get; set; }
-        public string Name { get; set; }
+        public string Name { get; set; } = default!;
         public string? Description { get; set; }
         public DateTime CreatedAtUtc { get; set; }
+        public List<int> RecipeIds { get; set; } = new();
     }
     public class CategoryCreateDto
     {
@@ -16,13 +17,9 @@ namespace _20263.DTOs.Categories
         public string Name { get; set; } = default!;
         [StringLength(250)]
         public string? Description { get; set; }
+        public List<int> RecipeIds { get; set; } = new();
     }
-    public class CategoryUpdateDto
+    public class CategoryUpdateDto : CategoryCreateDto
     {
-        [Required]
-        [StringLength(60, MinimumLength = 2)]
-        public string Name { get; set; } = default!;
-        [StringLength(250)]
-        public string? Description { get; set; }
     }
 }
