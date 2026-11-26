@@ -73,6 +73,13 @@ public class IngredientsController : ControllerBase
         {
             return NotFound();
         }
+
+        var inUse = await _context.RecipeIngredients.AnyAsync(ri => ri.IngredientId == id);
+        if (inUse)
+        {
+            return Conflict(new { message = "Ingrediente en uso" });
+        }
+
         _context.Ingredients.Remove(ingredient);
         await _context.SaveChangesAsync();
         return NoContent();

@@ -79,6 +79,7 @@ namespace _20263.Context
                     .WithMany()
                     .HasForeignKey(x => x.IngredientId)
                     .OnDelete(DeleteBehavior.Restrict);
+
             });
 
             builder.Entity<Recipe>()
